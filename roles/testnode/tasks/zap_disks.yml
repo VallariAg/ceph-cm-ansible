@@ -14,6 +14,13 @@
   shell: sudo umount /var/lib/ceph && sudo dmsetup remove /dev/mapper/vg_hdd-lv_5
   ignore_errors: true
 
+- name: Remove stale teuthology test directory
+  file:
+    path: /home/ubuntu/cephtest
+    state: absent
+  become: true
+  ignore_errors: true
+
 - name: Make sure apt dependencies are installed
   apt:
     name: ['gdisk', 'dmsetup']
