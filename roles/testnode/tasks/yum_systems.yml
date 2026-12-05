@@ -87,6 +87,15 @@
   tags:
     - packages
 
+# Rescue images pile up on /boot (one set per machine-id) and can fill it,
+# making later kernel installs fail with "needs more space on /boot".
+- name: Remove rescue kernel images from /boot
+  shell: rm -f /boot/vmlinuz-0-rescue-* /boot/initramfs-0-rescue-*.img /boot/loader/entries/*-0-rescue.conf
+  when:
+    not containerized_node
+  tags:
+    - boot-cleanup
+
 - name: Perform package related tasks.
   import_tasks: yum/packages.yml
   when: skip_packaging|default(false)|bool != true
