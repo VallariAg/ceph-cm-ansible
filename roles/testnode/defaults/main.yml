@@ -78,6 +78,11 @@ ntp_servers:
 # Set to true in group_vars if the testnode/machine type should have an NVMe device
 check_for_nvme: false
 
+# Kernel modules to load now (if not already loaded) and on every boot
+# (via /etc/modules-load.d). e.g. in group_vars for nvmeof labs:
+#   testnode_kernel_modules: [nvme-fabrics, nvme-tcp]
+testnode_kernel_modules: []
+
 # Micron NVMe firmware update settings
 micron_nvme_firmware_base_url: "https://{{ mirror_host }}/lab-extras/micron-nvme-firmware"
 micron_nvme_firmware_workdir: "/tmp/micron-nvme-firmware"

@@ -1,0 +1,25 @@
+---
+# Make sure the kernel modules in testnode_kernel_modules are loaded:
+# - now, so the current job can use them (modprobe is a no-op for a module
+#   that is already loaded), and
+# - on every boot via /etc/modules-load.d, so nodes that are stopped or
+#   rebooted come back with them loaded (e.g. nvme-fabrics/nvme-tcp for
+#   nvmeof initiator tests).
+
+- name: Load requested kernel modules
+  modprobe:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ testnode_kernel_modules }}"
+
+- name: Load requested kernel modules at boot
+  copy:
+    dest: /etc/modules-load.d/ceph-testnode.conf
+    content: |
+      # Managed by ceph-cm-ansible (testnode_kernel_modules)
+      {% for m in testnode_kernel_modules %}
+      {{ m }}
+      {% endfor %}
+    owner: root
+    group: root
+    mode: 0644

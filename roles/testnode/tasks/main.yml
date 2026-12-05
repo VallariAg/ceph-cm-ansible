@@ -76,6 +76,18 @@
   import_tasks: setup-opensuse.yml
   when: ansible_distribution == "openSUSE"
 
+- import_tasks: nvmeof_cleanup.yml
+  when: not containerized_node
+  tags:
+    - nvmeof-cleanup
+
+- import_tasks: kernel_modules.yml
+  when:
+    - testnode_kernel_modules | length > 0
+    - not containerized_node
+  tags:
+    - kernel-modules
+
 - import_tasks: check-for-nvme.yml
   when: check_for_nvme == true
 

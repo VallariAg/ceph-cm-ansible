@@ -1,0 +1,30 @@
+---
+# Disconnect NVMe-oF initiator connections left behind by an nvmeof job
+# that was killed before its teardown ran. Once the gateways are gone, those
+# controllers keep trying to reconnect (until ctrl-loss-tmo expires, or
+# forever if it was -1), which can push load high enough to stall later jobs.
+# This runs before the current job connects anything, so any connection
+# found here is a leftover. Only fabrics controllers are touched; local
+# PCIe NVMe drives are not affected by "nvme disconnect-all".
+
+- name: Check for NVMe-oF fabrics support
+  stat:
+    path: /dev/nvme-fabrics
+  register: nvme_fabrics_dev
+
+# nvme-cli is in the testnode package lists, but make sure it's there:
+# connections can exist without it (e.g. installed by a test, then removed).
+- name: Ensure nvme-cli is installed for NVMe-oF cleanup
+  package:
+    name: nvme-cli
+    state: present
+  when: nvme_fabrics_dev.stat.exists
+
+- name: Disconnect leftover NVMe-oF initiator connections
+  shell: |
+    nvme list-subsys
+    nvme disconnect-all
+  register: nvme_disconnect
+  changed_when: "'disconnected' in nvme_disconnect.stdout"
+  failed_when: false
+  when: nvme_fabrics_dev.stat.exists
